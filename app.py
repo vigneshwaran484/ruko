@@ -41,8 +41,8 @@ def allowed(visitor, now=None):
 @app.before_request
 def limit():
     if request.path.startswith("/api/"):
-        # The last X-Forwarded-For entry is the one the hosting proxy added itself.
-        forwarded = request.headers.get("X-Forwarded-For", "").split(",")[-1].strip()
+        # Render puts the visitor first, then its own proxies. A visitor can fake this, so SITE_WIDE is the real cap.
+        forwarded = request.headers.get("X-Forwarded-For", "").split(",")[0].strip()
         if not allowed(forwarded or request.remote_addr):
             return jsonify(error="busy"), 429
 
